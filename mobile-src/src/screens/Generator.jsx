@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
-import { Spinner } from '../components/ui.jsx';
+import { Field, Spinner } from '../components/ui.jsx';
+import { AGENTS } from '../utils.js';
 
 const MAX_FILES = 10;
 const sizeLabel = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
@@ -63,6 +64,7 @@ export default function Generator({ notify }) {
   const fileRef = useRef(null);
   const wrapRef = useRef(null);
   const frameRef = useRef(null);
+  const [agency, setAgency] = useState(''); // '' = Faroway Holidays only
   const [files, setFiles] = useState([]); // every file chosen so far; each pick adds to the list (the server takes up to 10 per ticket)
   const [busy, setBusy] = useState(false);
   const [pdfBusy, setPdfBusy] = useState(false);
@@ -89,7 +91,7 @@ export default function Generator({ notify }) {
     if (!files.length) return setError('Choose a ticket PDF or photo first.');
     setBusy(true);
     try {
-      const r = await api.generateTicket(files);
+      const r = await api.generateTicket(files, agency);
       setTicket({ fileName: r.fileName, html: r.html });
     } catch (err) {
       setError(err.message);
@@ -127,7 +129,14 @@ export default function Generator({ notify }) {
   return (
     <>
       <h1 className="h1">Faroway e-ticket</h1>
-      <p className="sub">Upload any airline ticket and get a Faroway Holidays e-ticket with no prices. Nothing is saved.</p>
+      <p className="sub">Upload any airline ticket and get a Faroway Holidays e-ticket with no prices, with the agency's logo added if you pick one. Nothing is saved.</p>
+
+      <Field label="Agency on ticket">
+        <select className="select" value={agency} onChange={(e) => setAgency(e.target.value)}>
+          <option value="">Faroway Holidays only</option>
+          {AGENTS.map((a) => <option key={a}>{a}</option>)}
+        </select>
+      </Field>
 
       <div className="card">
         <input ref={fileRef} type="file" multiple accept=".pdf,application/pdf,image/png,image/jpeg,image/webp" hidden

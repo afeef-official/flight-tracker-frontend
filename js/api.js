@@ -165,8 +165,9 @@ async function request(path, options = {}) {
 }
 
 Object.assign(API, {
-  async generateTicket(files) {
+  async generateTicket(files, agency) {
     const formData = new FormData();
+    if (agency) formData.append('agency', agency);
     [].concat(files).forEach((f) => formData.append('ticket', f)); // several files = one trip, merged into one ticket
     const res = await authFetch(`${window.CONFIG.getApiUrl()}/api/ticket-generator`, { method: 'POST', body: formData });
     const data = await res.json().catch(() => ({}));

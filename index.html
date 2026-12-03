@@ -902,10 +902,19 @@
         </div>
         <div>
           <h3 class="text-base font-bold text-slate-900 tracking-tight">Faroway Ticket Generator</h3>
-          <p class="text-xs text-slate-500">Upload an airline ticket, or add several PDFs that belong to one trip (up to 10), and get a single Faroway Holidays e-ticket with no prices. Nothing is saved to the database.</p>
+          <p class="text-xs text-slate-500">Upload an airline ticket, or add several PDFs that belong to one trip (up to 10), and get a single Faroway Holidays e-ticket with no prices, with the agency's logo added if you pick one. Nothing is saved to the database.</p>
         </div>
       </div>
       <div class="p-5 flex flex-col gap-4">
+        <div class="flex flex-col gap-1 sm:max-w-xs">
+          <label for="tgAgency" class="text-[13px] font-semibold text-slate-700">Agency on ticket</label>
+          <select id="tgAgency" class="w-full h-10 px-3 text-sm font-semibold rounded-lg border border-slate-300 focus:border-sky-500 focus:ring-1 focus:ring-sky-500">
+            <option value="">Faroway Holidays only</option>
+            <option value="Alsaadah Sharjah">Alsaadah Sharjah</option>
+            <option value="Alsaadah Dubai">Alsaadah Dubai</option>
+            <option value="Alsaadah Sajja">Alsaadah Sajja</option>
+          </select>
+        </div>
         <div class="flex flex-col sm:flex-row sm:items-center gap-3">
           <input type="file" id="tgFile" multiple accept=".pdf,image/png,image/jpeg,image/webp" class="text-sm file:mr-3 file:px-4 file:h-10 file:rounded-lg file:border-0 file:bg-slate-100 file:font-semibold file:text-slate-700 hover:file:bg-slate-200 min-w-0" />
           <button id="tgGenerateBtn" type="button" class="w-full sm:w-auto px-5 h-10 rounded-lg bg-primary hover:bg-primary-hover disabled:bg-slate-300 text-white text-sm font-semibold flex items-center justify-center gap-2">

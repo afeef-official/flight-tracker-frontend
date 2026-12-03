@@ -81,7 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('tgSpinner').classList.remove('hidden');
     $('tgGenerateText').textContent = 'Generating...';
     try {
-      const result = await window.API.generateTicket(files);
+      const result = await window.API.generateTicket(files, $('tgAgency').value);
       current = { fileName: result.fileName, html: result.html };
       const frame = $('tgPreview');
       const ready = iframeReady(frame);
