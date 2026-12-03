@@ -317,15 +317,22 @@ document.addEventListener('DOMContentLoaded', () => {
       return 0;
     };
 
-    // 4. Sorting (Newly saved flights appear strictly on top by default)
+    // Booking day (YYYY-MM-DD); tickets without one fall back to the day they were added (Dubai)
+    const bookedOn = (doc) => {
+      if (doc.bookingDate) return new Date(doc.bookingDate).toISOString().slice(0, 10);
+      const t = getSaveTime(doc);
+      return t ? new Date(t).toLocaleDateString('en-CA', { timeZone: 'Asia/Dubai' }) : '';
+    };
+    // Oldest booking first; same-day bookings go by the time they were added
+    const byBooking = (a, b) => bookedOn(a).localeCompare(bookedOn(b)) ||
+      getSaveTime(a) - getSaveTime(b) ||
+      String(a._id || '').localeCompare(String(b._id || ''));
+
+    // 4. Sorting (latest booking on top by default)
     filtered.sort((a, b) => {
       switch (sortBy) {
-        case 'oldest': {
-          const timeA = getSaveTime(a);
-          const timeB = getSaveTime(b);
-          if (timeA !== timeB) return timeA - timeB;
-          return String(a._id || '').localeCompare(String(b._id || ''));
-        }
+        case 'oldest':
+          return byBooking(a, b);
         case 'passengerAsc':
           return (a.passengerName || '').localeCompare(b.passengerName || '');
         case 'departureAsc':
@@ -338,12 +345,8 @@ document.addEventListener('DOMContentLoaded', () => {
         case 'priceDesc':
           return (Number(b.sellingPrice) || 0) - (Number(a.sellingPrice) || 0);
         case 'newest':
-        default: {
-          const timeA = getSaveTime(a);
-          const timeB = getSaveTime(b);
-          if (timeB !== timeA) return timeB - timeA;
-          return String(b._id || '').localeCompare(String(a._id || ''));
-        }
+        default:
+          return byBooking(b, a);
       }
     });
 

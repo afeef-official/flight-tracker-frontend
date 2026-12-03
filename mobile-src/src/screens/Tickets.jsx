@@ -15,6 +15,11 @@ const savedAt = (f) => {
   return f._id ? parseInt(String(f._id).slice(0, 8), 16) * 1000 : 0;
 };
 
+// Oldest booking first; same-day bookings go by the time they were added
+const byBooking = (a, b) => bookedOn(a).localeCompare(bookedOn(b)) ||
+  savedAt(a) - savedAt(b) ||
+  String(a._id || '').localeCompare(String(b._id || ''));
+
 function applyFilters(flights, f) {
   const q = f.q.toLowerCase().trim();
   const out = flights.filter((x) => {
@@ -44,8 +49,8 @@ function applyFilters(flights, f) {
 
   const profit = (x) => (Number(x.sellingPrice) || 0) - (Number(x.actualCost) || 0);
   const sorters = {
-    newest: (a, b) => savedAt(b) - savedAt(a),
-    oldest: (a, b) => savedAt(a) - savedAt(b),
+    newest: (a, b) => byBooking(b, a),
+    oldest: byBooking,
     passenger: (a, b) => (a.passengerName || '').localeCompare(b.passengerName || ''),
     departure: (a, b) => new Date(a.departureTime || 0) - new Date(b.departureTime || 0),
     margin: (a, b) => profit(b) - profit(a),
