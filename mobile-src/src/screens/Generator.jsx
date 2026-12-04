@@ -64,7 +64,7 @@ export default function Generator({ notify }) {
   const fileRef = useRef(null);
   const wrapRef = useRef(null);
   const frameRef = useRef(null);
-  const [agency, setAgency] = useState(''); // '' = Faroway Holidays only
+  const [agency, setAgency] = useState(''); // '' = Faroway Holidays
   const [files, setFiles] = useState([]); // every file chosen so far; each pick adds to the list (the server takes up to 10 per ticket)
   const [busy, setBusy] = useState(false);
   const [pdfBusy, setPdfBusy] = useState(false);
@@ -117,7 +117,7 @@ export default function Generator({ notify }) {
     try {
       const pdf = await renderPdf(ticket.html);
       const pdfFile = new File([pdf.output('blob')], `${ticket.fileName}.pdf`, { type: 'application/pdf' });
-      if (navigator.canShare?.({ files: [pdfFile] })) await navigator.share({ files: [pdfFile], title: 'Faroway e-ticket' });
+      if (navigator.canShare?.({ files: [pdfFile] })) await navigator.share({ files: [pdfFile], title: 'E-ticket' });
       else pdf.save(`${ticket.fileName}.pdf`);
     } catch (err) {
       if (err.name !== 'AbortError') notify(err.message || 'Could not share the PDF.', 'error');
@@ -129,11 +129,11 @@ export default function Generator({ notify }) {
   return (
     <>
       <h1 className="h1">Faroway e-ticket</h1>
-      <p className="sub">Upload any airline ticket and get a Faroway Holidays e-ticket with no prices, with the agency's logo added if you pick one. Nothing is saved.</p>
+      <p className="sub">Upload any airline ticket and get an e-ticket with no prices, branded for the agency you pick or Faroway Holidays. Nothing is saved.</p>
 
       <Field label="Agency on ticket">
         <select className="select" value={agency} onChange={(e) => setAgency(e.target.value)}>
-          <option value="">Faroway Holidays only</option>
+          <option value="">Faroway Holidays</option>
           {AGENTS.map((a) => <option key={a}>{a}</option>)}
         </select>
       </Field>
