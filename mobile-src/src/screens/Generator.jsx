@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
 import { Field, Spinner } from '../components/ui.jsx';
 import { AGENTS } from '../utils.js';
+import { loadPdfLibs, pdfErrorMessage } from '../pdfLibs.js';
 
 const MAX_FILES = 10;
 const sizeLabel = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
@@ -33,7 +34,7 @@ function buildOffscreen(html) {
 }
 
 async function renderPdf(html) {
-  const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas'), import('jspdf')]);
+  const [{ default: html2canvas }, { jsPDF }] = await loadPdfLibs();
   const host = buildOffscreen(html);
   try {
     const canvas = await html2canvas(host, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
@@ -106,7 +107,7 @@ export default function Generator({ notify }) {
       const pdf = await renderPdf(ticket.html);
       pdf.save(`${ticket.fileName}.pdf`);
     } catch (err) {
-      notify(err.message || 'Could not create the PDF.', 'error');
+      notify(pdfErrorMessage(err, 'Could not create the PDF.'), 'error');
     } finally {
       setPdfBusy(false);
     }
@@ -120,7 +121,7 @@ export default function Generator({ notify }) {
       if (navigator.canShare?.({ files: [pdfFile] })) await navigator.share({ files: [pdfFile], title: 'E-ticket' });
       else pdf.save(`${ticket.fileName}.pdf`);
     } catch (err) {
-      if (err.name !== 'AbortError') notify(err.message || 'Could not share the PDF.', 'error');
+      if (err.name !== 'AbortError') notify(pdfErrorMessage(err, 'Could not share the PDF.'), 'error');
     } finally {
       setPdfBusy(false);
     }
